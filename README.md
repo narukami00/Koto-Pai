@@ -409,7 +409,7 @@ erDiagram
 | **Many-to-many through a junction entity** | `User ↔ User` via `Friendship` (carries status); `Item ↔ OutingParticipant` via `ItemShare` (carries the percentage); `Outing ↔ (User or Guest)` via `OutingParticipant` |
 | **Logical id references, no foreign key** | Links *between modules*: `Outing.creatorId`, `Guest.ownerId`, `Debt.outingId / debtorId / creditorId`, `Delegation.*Id`, `GuestDebt.*Id`, `Notification.userId`, `ActivityEvent.*Id` |
 
-**Why ids across modules ([decision D30](#7-design-decisions)):** the ledger, notification and activity modules never
+**Why ids across modules ([Design decisions](#7-design-decisions)):** the ledger, notification and activity modules never
 import `User` or `Outing` entities, so each can be built, tested and changed alone. The trade-off is explicit:
 referential integrity *between* modules is enforced in services, not by database foreign keys; *inside* an aggregate it
 is enforced by JPA relationships.
@@ -607,7 +607,7 @@ public void onOutingActivated(OutingActivatedEvent event) {
 }
 ```
 
-`BEFORE_COMMIT` is deliberate ([D16](#7-design-decisions)): the first version listened `AFTER_COMMIT`, and an
+`BEFORE_COMMIT` is deliberate ([Design decisions](#7-design-decisions)): the first version listened `AFTER_COMMIT`, and an
 integration test caught an active outing with **zero debts**, because writes made after the commit were silently lost.
 Now the outing and its debts commit or roll back together.
 
@@ -639,47 +639,47 @@ expandable list.
 
 | # | Decision | Over | Because |
 |---|---|---|---|
-| D1 | Calculation engine is pure Java | A Spring service working on entities | Fast, deterministic tests; reused by preview, submit and ledger |
-| D2 | Largest-remainder allocation in poisha | Rounding each share | `100 / 3` would lose a poisha; shares must sum exactly |
-| D3 | Validation collects all errors | Fail on the first | The wizard shows every problem at once |
-| D16 | Debts generated `BEFORE_COMMIT` in the same transaction | `AFTER_COMMIT` | After commit the ledger writes were silently lost; atomic commit and rollback |
-| D5 | Wizard saves each step into the DRAFT outing | HTTP session state | Survives refresh and back; simpler to test |
-| D6 | Ports with stubs between modules | Waiting for teammates | Parallel work and clean seams |
-| D17 | Session form login, CSRF on, `/api/**` returns 401 | JWT | One consistent model for pages and API |
-| D30 | Cross-module links are ids, not JPA joins | `@ManyToOne` everywhere | Module independence; foreign keys only inside aggregates |
-| D18 | Render (Docker) + Neon PostgreSQL | Railway, Fly.io, Koyeb | Free tiers, reuses the Dockerfile, deploy hook for CI, separate managed database |
-| D21 | `/actuator/prometheus` behind HTTP Basic on its own filter chain, closed when no password is set | Public, or form login | Prometheus cannot fill a login form; safe by default |
+| 1 | Calculation engine is pure Java | A Spring service working on entities | Fast, deterministic tests; reused by preview, submit and ledger |
+| 2 | Largest-remainder allocation in poisha | Rounding each share | `100 / 3` would lose a poisha; shares must sum exactly |
+| 3 | Validation collects all errors | Fail on the first | The wizard shows every problem at once |
+| 4 | Debts generated `BEFORE_COMMIT` in the same transaction | `AFTER_COMMIT` | After commit the ledger writes were silently lost; atomic commit and rollback |
+| 5 | Wizard saves each step into the DRAFT outing | HTTP session state | Survives refresh and back; simpler to test |
+| 6 | Ports with stubs between modules | Waiting for teammates | Parallel work and clean seams |
+| 7 | Session form login, CSRF on, `/api/**` returns 401 | JWT | One consistent model for pages and API |
+| 8 | Cross-module links are ids, not JPA joins | `@ManyToOne` everywhere | Module independence; foreign keys only inside aggregates |
+| 9 | Render (Docker) + Neon PostgreSQL | Railway, Fly.io, Koyeb | Free tiers, reuses the Dockerfile, deploy hook for CI, separate managed database |
+| 10 | `/actuator/prometheus` behind HTTP Basic on its own filter chain, closed when no password is set | Public, or form login | Prometheus cannot fill a login form; safe by default |
 
 <details>
 <summary><b>All other decisions</b></summary>
 
 | # | Decision | Over | Because |
 |---|---|---|---|
-| D7 | Separate unit (`*Test`, Surefire) and integration (`*IT`, Failsafe) phases with a `skipUTs` switch | One `mvn test` | Two independent CI checks; fast feedback |
-| D8 | `Money.of` rejects more than 2 decimals | Silently rounding input | User input must never change unnoticed |
-| D9 | Builder checks structure only | Builder throws on every rule | The validator can list all issues |
-| D10 | Reuse the ledger's event types for now | Move them to `common.events` first | Zero rework; the move is a mechanical rename |
-| D11 | Replace a rule that could never fire with `BillNotEmptyRule` and `GuestOwnerPresentRule` | Keep dead rules | Negatives are already refused at construction |
-| D12 | No second `NetPosition` type in the engine | Duplicating the ledger's class | `EngineResult.folded()` is the contract; an adapter maps |
-| D13 | Reject duplicate guest names per owner | Allow | Indistinguishable guests risk wrong assignment |
-| D14 | A guest used in an outing cannot be deleted | Soft-delete | Their consumption is part of a bill; simplest correct rule |
-| D15 | Real `LedgerPaymentLockChecker` right away | A stub for later | The service existed; same cost |
-| D19 | Compose defaults to `prod,demo`; a real deployment may use plain `prod` | `prod` only | A fresh stack has accounts to demo with |
-| D20 | Only `/actuator/health` is public | Open all or close all | Probes work without login; internals stay private |
-| D22 | Scrape password from an environment variable, written to a `password_file` at start | Password in `prometheus.yml` | No secrets in git |
-| D23 | Docker build uses a Maven image, a Google mirror of Maven Central and retries; unit tests skipped in the image build | Maven wrapper, plain Central | Central returned HTTP 429 to the host's shared IPs; tests already run in CI |
-| D24 | CI deploys via the Render deploy hook, only on `main`, after all checks; Render auto-deploy off | Render auto-deploy on push | One gate for production |
-| D25 | Monitoring as code: Compose profile plus Grafana Cloud; dashboard JSON versioned | Dashboards clicked together | Reproducible and reviewable |
-| D26 | Signed-out visitors get a public layout; `/` and `/error` are public | Redirect `/` to login | Avoids dead links and a post-login raw-error page |
-| D27 | Centred 1180 px content, two columns from 1200 px, tablet and phone rules | Fixed narrow column | Use the space properly on every device |
-| D28 | `PersonNames` bean for display names in templates | Changing every controller | Tiny, testable, fallback "Someone" |
-| D29 | Confirm-password checked in the web controller | Adding a field to `RegisterRequest` | REST contract and its tests unaffected |
-| D31 | Roles `USER` and `ADMIN` | Seller / buyer roles | The domain has no seller or buyer concept |
-| D32 | Source level stays Java 17 while CI and Docker run 21 | Raising to 21 | Teammates on JDK 17 would break; tried and reverted |
-| D33 | `ddl-auto=update`, H2 for tests, PostgreSQL for production | Flyway or Liquibase | Speed for a course project; the risk is listed under limitations |
-| D34 | Hosted dashboard uses 5-minute rate windows | 1 minute | Grafana Cloud scrapes every minute; `rate()` needs two samples |
-| D35 | Branded error page for 401/403/404/5xx without internals | Spring's Whitelabel page | Looks intentional; four tests prove nothing internal leaks |
-| D36 | 5xx tile shows `0` when there are no errors (`or vector(0)`) | "No data" | An absent series is not a broken panel |
+| 11 | Separate unit (`*Test`, Surefire) and integration (`*IT`, Failsafe) phases with a `skipUTs` switch | One `mvn test` | Two independent CI checks; fast feedback |
+| 12 | `Money.of` rejects more than 2 decimals | Silently rounding input | User input must never change unnoticed |
+| 13 | Builder checks structure only | Builder throws on every rule | The validator can list all issues |
+| 14 | Reuse the ledger's event types for now | Move them to `common.events` first | Zero rework; the move is a mechanical rename |
+| 15 | Replace a rule that could never fire with `BillNotEmptyRule` and `GuestOwnerPresentRule` | Keep dead rules | Negatives are already refused at construction |
+| 16 | No second `NetPosition` type in the engine | Duplicating the ledger's class | `EngineResult.folded()` is the contract; an adapter maps |
+| 17 | Reject duplicate guest names per owner | Allow | Indistinguishable guests risk wrong assignment |
+| 18 | A guest used in an outing cannot be deleted | Soft-delete | Their consumption is part of a bill; simplest correct rule |
+| 19 | Real `LedgerPaymentLockChecker` right away | A stub for later | The service existed; same cost |
+| 20 | Compose defaults to `prod,demo`; a real deployment may use plain `prod` | `prod` only | A fresh stack has accounts to demo with |
+| 21 | Only `/actuator/health` is public | Open all or close all | Probes work without login; internals stay private |
+| 22 | Scrape password from an environment variable, written to a `password_file` at start | Password in `prometheus.yml` | No secrets in git |
+| 23 | Docker build uses a Maven image, a Google mirror of Maven Central and retries; unit tests skipped in the image build | Maven wrapper, plain Central | Central returned HTTP 429 to the host's shared IPs; tests already run in CI |
+| 24 | CI deploys via the Render deploy hook, only on `main`, after all checks; Render auto-deploy off | Render auto-deploy on push | One gate for production |
+| 25 | Monitoring as code: Compose profile plus Grafana Cloud; dashboard JSON versioned | Dashboards clicked together | Reproducible and reviewable |
+| 26 | Signed-out visitors get a public layout; `/` and `/error` are public | Redirect `/` to login | Avoids dead links and a post-login raw-error page |
+| 27 | Centred 1180 px content, two columns from 1200 px, tablet and phone rules | Fixed narrow column | Use the space properly on every device |
+| 28 | `PersonNames` bean for display names in templates | Changing every controller | Tiny, testable, fallback "Someone" |
+| 29 | Confirm-password checked in the web controller | Adding a field to `RegisterRequest` | REST contract and its tests unaffected |
+| 30 | Roles `USER` and `ADMIN` | Seller / buyer roles | The domain has no seller or buyer concept |
+| 31 | Source level stays Java 17 while CI and Docker run 21 | Raising to 21 | Teammates on JDK 17 would break; tried and reverted |
+| 32 | `ddl-auto=update`, H2 for tests, PostgreSQL for production | Flyway or Liquibase | Speed for a course project; the risk is listed under limitations |
+| 33 | Hosted dashboard uses 5-minute rate windows | 1 minute | Grafana Cloud scrapes every minute; `rate()` needs two samples |
+| 34 | Branded error page for 401/403/404/5xx without internals | Spring's Whitelabel page | Looks intentional; four tests prove nothing internal leaks |
+| 35 | 5xx tile shows `0` when there are no errors (`or vector(0)`) | "No data" | An absent series is not a broken panel |
 
 </details>
 
@@ -951,7 +951,7 @@ Three members, each owning a vertical slice end to end (service, API, pages, tes
 |---|---|---|
 | Valid `100.00` percentages were rejected | `BigDecimal.equals` compares scale (`100` ≠ `100.00`) | Use `compareTo`; realistic test inputs find real bugs |
 | Data not saved although the unit test passed | Missing cascade; the test read the same persistence context | A passing unit test is not data in the database; integration tests exist for a reason |
-| Submit left an active outing with **0 debts** | `AFTER_COMMIT` listener writes were lost | Cross-module integration tests find contract bugs (D16) |
+| Submit left an active outing with **0 debts** | `AFTER_COMMIT` listener writes were lost | Cross-module integration tests find contract bugs |
 | Home page leaked any user's ledger | A client-supplied `?userId=` on a public page | Never trust client-supplied identity |
 | Container "healthy" while the app was behind login | `curl -f` treats a 302 as success | A health check must check health |
 | Render build failed in 0.2 s with HTTP 429 | Maven Central rate-limits shared build IPs | Retries do not fix a block; remove the dependency or use a mirror |
@@ -963,10 +963,10 @@ Three members, each owning a vertical slice end to end (service, API, pages, tes
 
 ## 14. Limitations and future work
 
-- **Cross-module references are ids, not foreign keys** ([D30](#7-design-decisions)), and a few read-only views
+- **Cross-module references are ids, not foreign keys** ([Design decisions](#7-design-decisions)), and a few read-only views
   (admin statistics, profile summary, dashboard, notification text) read other modules' repositories directly.
   Future work: replace those with small query ports.
-- **Schema management:** Hibernate `ddl-auto=update` instead of Flyway or Liquibase ([D33](#7-design-decisions)).
+- **Schema management:** Hibernate `ddl-auto=update` instead of Flyway or Liquibase ([Design decisions](#7-design-decisions)).
 - **Accounts:** no login rate limiting, password reset or e-mail verification. Demo accounts with a known password
   exist on the live site and are removed by running plain `prod` instead of `prod,demo`.
 - **Roles:** `USER` and `ADMIN` only; the domain has no seller or buyer concept.

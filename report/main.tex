@@ -79,43 +79,59 @@
 % ================================================================ title page
 \begin{titlepage}
 \centering
-\vspace*{3.2cm}
-{\large CSE 3220}\\[6pt]
-{\large Software Engineering and Project Management Laboratory}\\[6pt]
-{\large Final Project}\\[3cm]
-{\fontsize{40}{46}\selectfont\bfseries Koto Pai?}
+\vspace*{1.6cm}
+{\LARGE\bfseries CSE 3220}\\[8pt]
+{\LARGE Software Engineering and Project Management Laboratory}\\[8pt]
+{\Large Final Project Report}\\[2.4cm]
+{\fontsize{44}{50}\selectfont\bfseries Koto Pai?}
 \vfill
-{\Large Submitted by}\\[16pt]
-\renewcommand{\arraystretch}{1.6}
+{\Large\bfseries Submitted to}\\[14pt]
+\begin{minipage}[t]{0.46\textwidth}
+\centering
+{\Large\bfseries Md Nazirul Hasan Shawon}\\[4pt]
+{\large Assistant Professor}\\[2pt]
+{\large Dept. of CSE, KUET}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.46\textwidth}
+\centering
+{\Large\bfseries Nabil Faiyaz Sadi}\\[4pt]
+{\large Lecturer}\\[2pt]
+{\large Dept. of CSE, KUET}
+\end{minipage}
+\vspace{1.6cm}
+
+{\Large\bfseries Submitted by}\\[14pt]
+\renewcommand{\arraystretch}{1.5}
 \begin{tabular}{lr}
 {\Large Rafsan Riasat} & {\Large 2207006} \\
 {\Large Adib Raian}    & {\Large 2207020} \\
 {\Large Utsa Roy}      & {\Large 2207027} \\
 \end{tabular}
 \vfill
-{\large December 2026}
-\vspace*{1.2cm}
+{\Large December 6th, 2026}
+\vspace*{0.8cm}
 \end{titlepage}
 
 % ================================================================ 1 introduction
 \section{Introduction}
 
-Friends who share meals, trips and bills tend to remember who paid but not who consumed what. Settling up by memory
-causes arguments, and doing it with a calculator loses small amounts: dividing 100.00 among three people as three
-rounded shares gives 99.99, and one poisha disappears.
+Group outings, shared meals, and trips almost always leave behind the same bookkeeping problem: everyone remembers who
+paid the bill, while nobody remembers who ordered what. \textbf{Koto Pai?} (Bengali for ``how much do I get?'') is a
+web application that records shared outings item by item, calculates each participant's net balance, generates debts
+automatically, and tracks payments, disputes, and debt delegations in one place.
 
-\textbf{Koto Pai?} (Bengali for ``how much do I get?'') is a web application that records an outing item by item,
-works out each person's exact position, turns it into debts, and lets people settle, dispute or reroute those debts
-with a full history. It was built by a team of three as the final project of the Software Engineering and Project
-Management Laboratory, with the course requirements treated as design constraints from the first day: modular
-design and recognised patterns, role-based access control, a REST API, automated unit and integration tests in a
-pipeline, containers, a public deployment, and monitoring.
+While the application solves a practical everyday problem, the primary goal of this project is to apply software
+engineering and project management principles end to end in a three-person team. From the start, the course
+requirements were treated as architectural constraints: modular monolith design with recognised design patterns,
+role-based access control, a documented REST API, automated unit and integration tests with a coverage gate,
+multi-stage Docker containerisation, continuous integration and deployment, and live observability.
 
-\subsection{A worked example}
+\subsection{Worked example and precision rules}
 
-The whole design is driven by one scenario, \emph{burger night}. Four items are bought: a burger (Tk 200, Rafsan), a
-pizza (Tk 500, Tanvir), a cold coffee (Tk 200, Nabila) and a large pizza (Tk 1000, shared 50\%/30\%/20\%). The bill is
-Tk 1900; Rafsan paid Tk 1400, Tanvir Tk 500 and Nabila nothing.
+The core calculation logic is anchored by a single reference scenario, \emph{burger night}. Four items are ordered: a
+burger (Tk~200, Karim), a pizza (Tk~500, Tanvir), a cold coffee (Tk~200, Nabila), and a large pizza (Tk~1000, shared
+50\%/30\%/20\% among Karim, Tanvir, and Nabila). The total bill is Tk~1900; Karim paid Tk~1400, Tanvir paid Tk~500, and
+Nabila paid nothing.
 
 \begin{center}
 \small
@@ -123,22 +139,18 @@ Tk 1900; Rafsan paid Tk 1400, Tanvir Tk 500 and Nabila nothing.
 \toprule
  & Consumed (Tk) & Paid (Tk) & Net (Tk) \\
 \midrule
-Rafsan & 700 & 1400 & +700 \\
-Tanvir & 800 & 500 & $-300$ \\
-Nabila & 400 & 0 & $-400$ \\
+Karim  & 700 & 1400 & +700 \\
+Tanvir & 800 & 500  & $-300$ \\
+Nabila & 400 & 0    & $-400$ \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-The nets sum to zero, so exactly two debts are generated: Tanvir owes Rafsan Tk 300 and Nabila owes Rafsan Tk 400.
-This scenario is a golden test in the calculation engine: if any change shifts a single poisha, the build fails.
-
-\subsection{Money rules}
-
-Amounts are \code{BigDecimal} with scale 2 and never \code{double}; rounding is HALF\_EVEN; calculations run in whole
-poisha; input with more than two decimals is rejected rather than silently rounded.
-
-\subsection{Technology}
+The net positions sum to zero, producing two debts: Tanvir owes Karim Tk~300 and Nabila owes Karim Tk~400. This
+scenario is locked in as a golden-master test in the calculation engine so any regression fails the build immediately.
+To keep financial calculations exact across every layer, all monetary values use \code{BigDecimal} with scale~2
+(never \code{double}), \code{HALF\_EVEN} rounding, integer-poisha internal arithmetic, and strict rejection of inputs
+with more than two decimal places.
 
 \begin{table}[H]
 \centering\small
@@ -151,7 +163,7 @@ Language, build & Java 17 source level (Java 21 in CI and Docker), Maven wrapper
 Framework & Spring Boot 4.1, Spring MVC, Spring Data JPA with Hibernate 7, Bean Validation \\
 User interface & Thymeleaf with one layout fragment, hand-written CSS, plain JavaScript for the wizard \\
 Security & Spring Security: form login, BCrypt, CSRF, role-based access, method security \\
-Database & PostgreSQL 16 (Compose), Neon PostgreSQL (live), H2 for tests and offline runs \\
+Database & PostgreSQL 16 (Compose), Neon PostgreSQL (live), H2 for automated tests \\
 Testing & JUnit 5, Mockito, AssertJ, MockMvc, Spring Security Test, JaCoCo \\
 Delivery & Docker (multi-stage), Docker Compose, GitHub Actions, Render \\
 Operations & Spring Boot Actuator, Micrometer, Prometheus, Grafana (local and Grafana Cloud) \\
@@ -236,11 +248,13 @@ Tk 60 payments against a Tk 100 debt result in exactly one success with Tk 40 re
 \label{fig:ledger}
 \end{figure}
 
-\subsection{Notifications and activity}
+\subsection{Notifications, activity and responsive UI}
 
-A notification bell and page, and an activity timeline with per-friend history and filters, are driven by
-\emph{domain events}: they react to what happened in the outing and ledger modules without those modules knowing they
-exist (Figure~\ref{fig:social}).
+A notification bell and an activity timeline with per-friend history and filters are driven by \emph{domain events}:
+they react to changes in the outing and ledger modules without those modules knowing they exist
+(Figure~\ref{fig:social}). The entire interface uses a single responsive Thymeleaf layout that adapts from a desktop
+sidebar to a tablet and a phone with a bottom tab bar (Figure~\ref{fig:mobile}); signed-out visitors see a clean
+public layout without application navigation.
 
 \begin{figure}[t]
 \centering
@@ -254,10 +268,9 @@ exist (Figure~\ref{fig:social}).
 
 There are two roles, \code{USER} and \code{ADMIN}. The Admin Console shows platform statistics (users, outings,
 friendships, notifications, settled volume), lists every user with a \textbf{search} by name, handle or e-mail, and
-changes roles; the system refuses to demote the last administrator. The administrator is a real account named in
-configuration, not a demo account with a published password. Anyone else opening an admin URL receives a friendly 403
-page (Figure~\ref{fig:admin}). Admins deliberately cannot read anyone's outings or debts: the console shows aggregates,
-not private financial data.
+changes roles while refusing to demote the last administrator. The administrator is a real account configured through
+environment variables, and any non-admin opening an admin URL receives a branded 403 page (Figure~\ref{fig:admin}).
+Admins only see aggregate platform counts and cannot read any user's private outings or debts.
 
 \begin{figure}[t]
 \centering
@@ -266,11 +279,6 @@ not private financial data.
 \caption{Administration and the 403 page.}
 \label{fig:admin}
 \end{figure}
-
-\subsection{Responsive on every screen}
-
-One layout adapts from a desktop sidebar to a tablet to a phone with a bottom tab bar (Figure~\ref{fig:mobile}).
-Signed-out visitors get a public layout without application navigation.
 
 \begin{figure}[t]
 \centering
@@ -470,37 +478,38 @@ Fail fast & Factory completeness check, \code{Money} rejects three decimals, hea
 Least privilege & Checks in services \emph{and} URL rules; separate metrics chain; non-root container; secrets from the environment \\
 \end{longtable}}
 
+\Needspace{10\baselineskip}
 \subsection{Design decisions}
 
-Every decision records the alternative and the reason. The ten that shaped the architecture are listed here.
+Each major architectural choice weighed a concrete alternative and its trade-offs.
 
 {\small
-\begin{longtable}{@{}p{0.9cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{6.4cm}@{}}
-\caption{Key design decisions (numbering follows the project's decision log).}\\
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{4.8cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{6.8cm}@{}}
+\caption{Key architectural decisions and their rationale.}\\
 \toprule
-\# & Decision & Over & Because \\
+Decision & Over & Rationale \\
 \midrule
 \endfirsthead
 \toprule
-\# & Decision & Over & Because \\
+Decision & Over & Rationale \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-D1 & Pure-Java calculation engine & A Spring service on entities & Fast, deterministic tests; reused by preview, submit and ledger \\
-D2 & Largest-remainder allocation in poisha & Rounding each share & $100/3$ would lose a poisha \\
-D3 & Validation collects all errors & Fail on the first & The wizard shows every problem at once \\
-D16 & Debts generated \code{BEFORE\_COMMIT} & \code{AFTER\_COMMIT} & Writes after the commit were lost \\
-D5 & Wizard saves each step into the draft & HTTP session state & Survives refresh; simpler to test \\
-D6 & Ports with stubs between modules & Waiting for teammates & Parallel work, clean seams \\
-D17 & Session login, CSRF on, \code{/api} returns 401 & JWT & One model for pages and API \\
-D30 & Cross-module links are ids & \code{@ManyToOne} everywhere & Modules stay independent \\
-D18 & Render (Docker) and Neon & Railway, Fly.io, Koyeb & Free tiers, reuses the Dockerfile, separate managed database \\
-D21 & \code{/actuator/prometheus} behind Basic auth on its own chain & Public, or form login & Prometheus cannot fill a login form; closed by default \\
+Pure-Java calculation engine & A Spring service on entities & Fast, deterministic tests; reused by preview, submit and ledger \\
+Largest-remainder allocation in poisha & Rounding each share independently & Guarantees shares always sum to the exact bill total \\
+Validation collects all errors & Failing on the first error & The wizard surfaces every problem in a single pass \\
+Debts generated \code{BEFORE\_COMMIT} & \code{AFTER\_COMMIT} & Writes made after commit were silently lost \\
+Wizard saves each step into the draft & HTTP session state & Survives page refresh and is simpler to test \\
+Ports with stubs between modules & Waiting for teammates & Enables parallel development with clean module seams \\
+Session login, CSRF on, \code{/api} returns 401 & JWT & One security model for both pages and API \\
+Cross-module links are IDs & \code{@ManyToOne} everywhere & Keeps modules independent and avoids cross-module joins \\
+Render (Docker) and Neon & Railway, Fly.io, Koyeb & Free tiers, reuses the Dockerfile, separate managed PostgreSQL \\
+\code{/actuator/prometheus} behind Basic auth & Public, or form login & Prometheus cannot submit a login form; closed unless configured \\
 \end{longtable}}
 
 % ================================================================ 4 data model
-\clearpage
+\Needspace{10\baselineskip}
 \section{Data model}
 
 The schema has 14 tables: \code{users}, \code{friendships}, \code{guests}, \code{outings}, \code{outing\_participants},
@@ -558,9 +567,9 @@ by id between modules. Dotted boxes are module boundaries.}
   participants through \code{ItemShare} (carrying the percentage), outings and people through
   \code{OutingParticipant}.
 \item \textbf{Logical id references with no foreign key:} links between modules, such as \code{Outing.creatorId},
-  \code{Debt.outingId}, \code{Debt.debtorId} and \code{Notification.userId} (decision D30). The ledger, notification
-  and activity modules never import \code{User} or \code{Outing} entities. The trade-off is explicit: integrity
-  \emph{between} modules is enforced in services, and \emph{inside} an aggregate by JPA relationships.
+  \code{Debt.outingId}, \code{Debt.debtorId} and \code{Notification.userId}. The ledger, notification
+  and activity modules never import \code{User} or \code{Outing} entities. Integrity \emph{between} modules is enforced
+  in services, while integrity \emph{inside} an aggregate is enforced by JPA relationships.
 \end{itemize}
 
 Other integrity rules: unique \code{userCode} and e-mail, one friendship per pair, \code{NUMERIC(12,2)} for money, and
@@ -806,7 +815,8 @@ minute and \code{rate()} needs two samples. The 5xx tile shows 0 rather than ``N
 
 \subsection{Team and contributions}
 
-Each member owned a vertical slice end to end: service, API, pages and tests.
+Each member owned a vertical slice end to end: service, API, pages, and tests. Figure~\ref{fig:github-team} shows the
+repository's contributor graph and commit history across the team.
 
 \begin{table}[H]
 \centering\small
@@ -822,30 +832,13 @@ Utsa Roy & 2207027 & \code{auth}, \code{user}, \code{friend}, \code{notification
 \end{tabularx}
 \end{table}
 
-\Needspace{12\baselineskip}
-\subsection{Timeline}
-
-{\small
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{12.9cm}@{}}
-\caption{Project timeline.}\\
-\toprule
-Date (2026) & Milestone \\
-\midrule
-\endfirsthead
-\toprule
-Date (2026) & Milestone \\
-\midrule
-\endhead
-\bottomrule
-\endfoot
-Oct 28--31 & Repository, test tooling, CI pipeline, engine core \\
-Nov 5--6 & Ledger phases 0--1; engine complete, entities, lifecycle, adapters \\
-Nov 14 & Services, events, REST API, live preview, integration suite; authentication and layout \\
-Nov 15--24 & Payments, delegation, friends, profile, notifications, activity; outing pages \\
-Nov 25 & Hardening, wizard with live preview, dashboard, demo data \\
-Nov 27 & Deployment, monitoring, build fixes, CI deploy job, hosted Grafana \\
-Nov 28 & Real administrator through configuration, admin user search, README \\
-\end{longtable}}
+\begin{figure}[H]
+\centering
+\begin{subfigure}[t]{0.485\textwidth}\centering\shot{1}{github-team-1.png}\caption{Contributor activity on GitHub}\end{subfigure}\hfill
+\begin{subfigure}[t]{0.485\textwidth}\centering\shot{1}{github-network-graph.png}\caption{Snapshot of the Git branch and merge network graph}\end{subfigure}
+\caption{GitHub collaboration and branching history.}
+\label{fig:github-team}
+\end{figure}
 
 \Needspace{9\baselineskip}
 \subsection{What went wrong, and what it taught}
@@ -886,16 +879,15 @@ Submit left an active outing with no debts & \code{AFTER\_COMMIT} listener write
 \end{itemize}
 
 % ================================================================ 12 conclusion
+\Needspace{8\baselineskip}
 \section{Conclusion}
 
-Koto Pai turns a familiar social problem into a small system whose core is exact and well tested: a pure calculation
-engine, a ledger that records every debt and payment, and a REST API and web interface on top. The project met its
-requirements and was run the way a team should work. Contracts were agreed first, every task had its own branch and
-pull request, and a pipeline with coverage and start-up gates stood between a change and production. The application is
-deployed publicly, monitored with Prometheus and Grafana, and documented. Choosing patterns for a reason (strategy
-where behaviour varies, events where modules must stay apart, state where transitions must be legal) kept the code
-changeable, and the defects that did occur were found by tests and fixed early. The honest limitations listed above are
-the natural next steps.
+Koto Pai? applies software engineering and project management discipline to a small, self-contained domain: a
+pure-Java calculation engine, a transactional debt ledger, and a role-protected web and REST interface. Agreeing on
+module contracts first, isolating work into one branch and pull request per task, and enforcing automated tests,
+coverage, and container health checks in CI kept three parallel workstreams moving without blocking each other. The
+system is live on Render and Neon, monitored in Grafana Cloud, and documented with explicit limitations that point to
+clear next steps.
 
 % ================================================================ references
 \Needspace{24\baselineskip}
