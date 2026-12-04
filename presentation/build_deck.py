@@ -48,14 +48,13 @@ tb(s, LM, 6.65, 6, 0.4, [DATE_TEXT], size=16, color=MUTED, name='Date')
 
 # ======================================================================= 2 problem and idea
 s, a = d.slide('Who paid what, and who owes whom', 'Overview', notes=(
-    'Friends who share meals remember who paid but not who ate what. Doing it by hand loses small amounts: dividing '
-    '100.00 three ways and rounding gives 99.99. The whole design is driven by one example, burger night, which '
-    'is also a golden test in the engine: if a single poisha moves, the build fails.'))
-bl = bullets(s, LM, 1.95, 6.1, 4.4, [
+    'Friends who share meals remember who paid but not who ate what. Settling from memory leads to confusion '
+    'and arguments. The whole design is driven by one example, burger night, which is also a golden test in '
+    'the engine: if a single poisha moves, the build fails.'))
+bl = bullets(s, LM, 2.15, 6.1, 4.2, [
     'Friends remember who paid, not who ate what',
     'Settling by memory ends in arguments',
-    'A calculator loses money: 100.00 split three ways and rounded gives 99.99',
-    [b('Koto Pai?'), ' is Bengali for \u201chow much do I get?\u201d']], size=20, after=18)
+    [b('Koto Pai?'), ' is Bengali for \u201chow much do I get?\u201d']], size=21, after=42)
 hd = heading(s, 7.5, 1.95, 4.93, 'Burger night \u00b7 bill Tk 1900', 'Example heading')
 rows, y = [], 2.5
 for nm, sub, val, col in [('Rafsan', 'consumed 700 \u00b7 paid 1400', '+700', GREEN),
@@ -66,11 +65,11 @@ for nm, sub, val, col in [('Rafsan', 'consumed 700 \u00b7 paid 1400', '+700', GR
     rows += [n, v]
     y += 1.0
 debts = tb(s, 7.5, 5.55, 4.93, 0.8,
-           [P('Two debts follow: Tanvir owes Rafsan Tk 300, Nabila owes Rafsan Tk 400.', bold=True, color=TEAL)],
+           [P('Two debts follow: Tanvir owes Rafsan Tk\u00a0300, Nabila owes Rafsan Tk\u00a0400.', bold=True, color=TEAL)],
            size=17, name='Debts')
 gold = tb(s, 7.5, 6.3, 4.93, 0.3, ['A golden test: shift one poisha and the build fails.'], size=13, color=MUTED,
           name='Golden test')
-for i in range(4):
+for i in range(3):
     a.click(PAR(bl, i))
 a.click(IN(hd), *[IN(r) for r in rows])
 a.click(IN(debts), IN(gold))
@@ -114,10 +113,10 @@ s, a = d.slide('Design philosophy', 'Design', notes=(
 tb(s, LM, 1.8, CW, 0.4, ['The course requirements became design constraints from day one, and four goals follow.'],
    size=18, color=MUTED, name='Intro')
 y = 2.6
-for n, h_, t_ in [('01', 'Exact money', 'BigDecimal, scale 2, half-even, whole poisha; a third decimal is rejected, never rounded'),
-                  ('02', 'Three people, one codebase', 'Ports and events between modules, so each teammate builds and tests alone'),
-                  ('03', 'Testable at every level', 'A pure-Java engine, unit and integration suites, a coverage gate in the pipeline'),
-                  ('04', 'Operable from day one', 'Docker, health checks, metrics, a public deployment, a protected main branch')]:
+for n, h_, t_ in [('01', 'Exact money', 'Exact poisha arithmetic with BigDecimal; a third decimal is rejected, never silently rounded'),
+                  ('02', 'Parallel team collaboration', 'Isolated modules connected by ports and events, so each teammate builds and tests independently'),
+                  ('03', 'Testable at every level', 'A pure-Java engine, unit and integration suites, and a coverage gate in the CI pipeline'),
+                  ('04', 'Maintainable & production-ready', 'Docker containers, health checks, metrics, public deployment, and a protected main branch')]:
     num = tb(s, LM, y, 1.1, 0.8, [n], size=40, bold=True, color=ORANGE, name='Goal ' + n)
     txt = tb(s, LM + 1.3, y + 0.03, 10.2, 0.95, [P(h_, size=24, bold=True, color=TEAL), P(t_, size=17)],
              name='Goal ' + n + ' text')
@@ -128,7 +127,7 @@ for n, h_, t_ in [('01', 'Exact money', 'BigDecimal, scale 2, half-even, whole p
 s, a = d.slide('A modular monolith', 'Design', notes=(
     'One deployable with strict internal boundaries. Calls go down through security to the modules; modules '
     'cooperate through services, ports and events, shown dashed, so any of them could become its own service. '
-    'The engine is plain Java with no Spring and no JPA. More than 200 production classes and about 100 test classes.'))
+    'More than 200 production classes and about 100 test classes.'))
 cx = (LM + RM) / 2
 r1 = tb(s, LM, 1.9, CW, 0.4, ['Browser (Thymeleaf pages, wizard JavaScript) and REST clients'], size=18, align='c',
         name='Clients')
@@ -141,8 +140,7 @@ xs = [x0 + i * (colw + gap) for i in range(4)]
 mods = [[P('auth \u00b7 user \u00b7 friend', size=16, bold=True, color=TEAL),
          P('notification \u00b7 admin', size=16, bold=True, color=TEAL),
          P('accounts, friends, alerts, console', size=13, color=MUTED)],
-        [P('outing', size=16, bold=True, color=TEAL), P('aggregate, services, REST, pages', size=13, color=MUTED),
-         P('engine: pure Java', size=13, bold=True, color=ORANGE_INK)],
+        [P('outing', size=16, bold=True, color=TEAL), P('aggregate, services, REST, pages', size=13, color=MUTED)],
         [P('ledger', size=16, bold=True, color=TEAL), P('debts, payments, disputes, delegation', size=13, color=MUTED)],
         [P('activity', size=16, bold=True, color=TEAL), P('timeline and per-friend history', size=13, color=MUTED)]]
 mod_shapes = [tb(s, xs[i], 3.75, colw, 1.2, mods[i], align='c', after=2, name='Module %d' % (i + 1)) for i in range(4)]
@@ -150,7 +148,7 @@ down1 = [arrow(s, xs[i] + colw / 2, 3.2, xs[i] + colw / 2, 3.68) for i in range(
 dashed = [arrow(s, xs[1] - 0.05, 4.2, xs[0] + colw + 0.05, 4.2, color=ORANGE, width=1.75, dashed=True, name='Event'),
           arrow(s, xs[1] + colw + 0.05, 4.2, xs[2] - 0.05, 4.2, color=ORANGE, width=1.75, dashed=True, name='Event'),
           arrow(s, xs[2] + colw + 0.05, 4.2, xs[3] - 0.05, 4.2, color=ORANGE, width=1.75, dashed=True, name='Event')]
-db = tb(s, LM, 5.6, CW, 0.4, ['PostgreSQL (Neon, Compose) or H2 (tests and offline runs)'], size=18, align='c',
+db = tb(s, LM, 5.6, CW, 0.4, ['PostgreSQL (Neon in production, Docker Compose locally)'], size=18, align='c',
         name='Database')
 down2 = [arrow(s, xs[i] + colw / 2, 5.1, xs[i] + colw / 2, 5.52) for i in range(4)]
 tb(s, LM, 6.25, CW, 0.3, ['Java 21 \u00b7 Spring Boot 4.1 \u00b7 Spring Security \u00b7 Spring Data JPA \u00b7 Thymeleaf'],
@@ -167,14 +165,14 @@ a.click(*[IN(x) for x in dashed + [legend]])
 s, a = d.slide('Boundaries that keep modules apart', 'Design', notes=(
     'Four rules and one honest exception. The engine imports no framework. Modules never touch each other\'s '
     'entities; they link by id and react through events. Outing needs friendship and payment facts, so it declares '
-    'its own narrow ports that other modules implement. A few read-only views do read other repositories, and that '
-    'is listed as future work. Below: what happens when an outing is submitted.'))
-bl = bullets(s, LM, 1.9, CW, 2.8, [
-    'The engine imports no Spring and no JPA: zero framework imports under outing/engine',
-    'Outing, ledger and activity never touch each other\u2019s entities; they link by id',
-    'Cross-module reactions go through events: OutingActivated, OutingUpdated, OutingCancelled',
-    'Outing declares its own narrow ports; adapters in the owning modules implement them',
-    [o('Honest exception: '), 'a few read-only views read other repositories (future work)']], size=18, after=12)
+    'its own narrow ports that other modules implement. A few read-only views (admin stats, dashboard, profile) '
+    'do read other repositories directly. Below: what happens when an outing is submitted.'))
+bl = bullets(s, LM, 1.9, CW, 2.6, [
+    'Zero framework imports in the calculation engine',
+    'Modules link by ID only \u2014 never touching each other\u2019s entities',
+    'Cross-module reactions flow through domain events',
+    'Outing defines narrow ports; owning modules implement them',
+    [o('Honest exception: '), 'a few read-only views query other repositories directly']], size=19, after=12)
 hd = heading(s, LM, 4.65, 6, 'Submitting an outing', 'Flow heading')
 flow = ['POST /submit', 'Engine calculates, or lists every issue', 'Status DRAFT \u2192 ACTIVE', 'OutingActivated event',
         'Ledger creates the debts; one commit']
@@ -191,47 +189,39 @@ for i in range(5):
 a.click(IN(hd), *[IN(x) for x in fshapes])
 
 # ======================================================================= 7 principles
-s, a = d.slide('Design principles, each with an example', 'Design', notes=(
-    'SOLID, plus two more that mattered in practice: fail fast and least privilege. Each line names where it is '
-    'visible in the code rather than just naming the principle.'))
-
-
-def principle(name, example):
-    return P((name, dict(bold=True, color=TEAL, size=22)), BR, (example, dict(size=18)))
-
-
-h1 = heading(s, LM, 1.9, 5, 'SOLID', 'SOLID heading')
-left = tb(s, LM, 2.35, 5.7, 4.2, [
-    principle('Single Responsibility', 'One validation rule per class; thin controllers'),
-    principle('Open / Closed', 'A new split type is a new strategy, not an edit'),
-    principle('Liskov Substitution', 'Every strategy honours the template contract'),
-    principle('Interface Segregation', 'Narrow ports such as areFriends, not whole services')],
-    size=18, after=18, name='SOLID principles')
-h2 = heading(s, 7.0, 1.9, 5, 'In practice', 'Practice heading')
-right = tb(s, 7.0, 2.35, 5.43, 4.2, [
-    principle('Dependency Inversion', 'Outing depends on its own ports; the engine on nothing'),
-    principle('Fail fast', 'Factory completeness check; Money rejects a third decimal'),
-    principle('Least privilege', 'Service and URL checks, non-root container, secrets from the environment')],
-    size=18, after=18, name='Practice principles')
-a.click(IN(h1), PAR(left, 0))
-for i in range(1, 4):
-    a.click(PAR(left, i))
-a.click(IN(h2), PAR(right, 0))
-a.click(PAR(right, 1))
-a.click(PAR(right, 2))
+s, a = d.slide('SOLID design principles in practice', 'Design', notes=(
+    'All five SOLID principles applied directly in the codebase, each with a concrete example. '
+    'S: each validation rule is its own class, and controllers stay thin. '
+    'O: adding a new split type means adding a new strategy class without editing existing ones. '
+    'L: every split strategy honors AbstractSplitStrategy\'s contract and can be swapped freely. '
+    'I: Outing defines small, focused interfaces like FriendshipChecker instead of depending on whole services. '
+    'D: Outing depends on its own port interfaces, not on concrete implementations in other modules.'))
+y = 1.9
+for letter, pname, ex in [
+    ('S', 'Single Responsibility', 'One validation rule per class; thin controllers delegate business logic to services'),
+    ('O', 'Open / Closed', 'Adding a new split type means adding a new strategy class, not editing existing ones'),
+    ('L', 'Liskov Substitution', 'Every split strategy honors AbstractSplitStrategy\u2019s contract and is freely interchangeable'),
+    ('I', 'Interface Segregation', 'Small, focused ports (e.g., FriendshipChecker) instead of depending on entire services'),
+    ('D', 'Dependency Inversion', 'Outing depends on its own port interfaces; concrete adapters live in the owning modules'),
+]:
+    ltr = tb(s, LM, y - 0.05, 0.85, 0.8, [letter], size=38, bold=True, color=ORANGE, name='SOLID ' + letter)
+    txt = tb(s, LM + 1.0, y, 10.5, 0.85, [P(pname, size=21, bold=True, color=TEAL), P(ex, size=16)],
+             name='SOLID ' + letter + ' text')
+    a.click(IN(ltr), IN(txt))
+    y += 0.96
 
 # ======================================================================= 8 patterns: split rules
 s, a = d.slide('Patterns for the split rules', 'Design', notes=(
-    'Strategy, Template Method and Factory work together. The base class owns the checks every split needs, in a '
-    'final method no subclass can skip. Subclasses own only the arithmetic. The factory guarantees every split type '
-    'has exactly one strategy, so forgetting one breaks start-up and a test, not a customer\'s bill.'))
+    'Factory, Strategy, and Template Method work together. The factory guarantees every split type has exactly one '
+    'strategy, so forgetting one breaks start-up rather than a customer\'s bill. The base class owns the shared '
+    'checks in a final method no subclass can skip; subclasses own only the arithmetic.'))
 cxl = LM + 2.3
-l1 = label(s, LM, 2.3, 4.6, 'SplitStrategyFactory', 'Factory \u00b7 one mapping, checked at start-up', size=18, h=0.8,
-           name='Factory')
-l2 = label(s, LM, 3.4, 4.6, 'SplitStrategy', 'Strategy \u00b7 split rules vary independently', size=18, h=0.8,
-           name='Strategy')
-l3 = label(s, LM, 4.5, 4.6, 'AbstractSplitStrategy', 'Template Method \u00b7 final split() runs the shared checks',
-           size=18, h=0.8, name='Template')
+l1 = label(s, LM, 2.3, 4.6, 'Factory \u00b7 SplitStrategyFactory', 'One mapping per split type, checked at start-up',
+           size=17, h=0.8, name='Factory')
+l2 = label(s, LM, 3.4, 4.6, 'Strategy \u00b7 SplitStrategy', 'Split rules vary independently',
+           size=17, h=0.8, name='Strategy')
+l3 = label(s, LM, 4.5, 4.6, 'Template Method \u00b7 AbstractSplitStrategy', 'final split() runs the shared checks',
+           size=17, h=0.8, name='Template')
 ar1 = arrow(s, cxl, 2.72, cxl, 2.98)
 ar2 = arrow(s, cxl, 3.82, cxl, 4.08)
 leaves, fan = [], []
@@ -261,16 +251,16 @@ a.click(IN(ar2), IN(l3), *[IN(x) for x in fan + leaves])
 a.click(IN(cd))
 a.click(IN(closing))
 
-# ======================================================================= 9 observer and ports
+# ======================================================================= 9 observer
 s, a = d.slide('Observer: modules react without coupling', 'Design', notes=(
-    'Outing publishes an event and the ledger, notifications and activity listen; outing does not know they exist. '
-    'The phase matters. The first version listened AFTER_COMMIT and an integration test caught an active outing with '
-    'zero debts, because writes made after the commit were silently lost. BEFORE_COMMIT makes the outing and its '
-    'debts commit together.'))
+    'Outing publishes domain events and the ledger, notifications and activity modules listen; outing does not know '
+    'they exist. The transaction phase matters: the first version listened AFTER_COMMIT and an integration test '
+    'caught an active outing with zero debts, because writes made after the commit were silently lost. '
+    'BEFORE_COMMIT makes the outing and its debts commit together in one transaction.'))
 bl = bullets(s, LM, 1.95, 5.7, 2.9, [
-    'Outing publishes OutingActivated; ledger, notifications and activity listen',
-    'Narrow ports of its own: FriendshipChecker, PaymentLockChecker',
-    'Adapters in the owning modules implement them'], size=18, after=14)
+    'Outing publishes OutingActivated, OutingUpdated, OutingCancelled',
+    'Ledger, notifications, and activity listen independently',
+    'Outing never imports or calls those downstream modules'], size=18, after=16)
 cd = code(s, 6.9, 1.95, 5.5, 2.6, [
     '@TransactionalEventListener(',
     '    phase = TransactionPhase.BEFORE_COMMIT,',
@@ -290,13 +280,66 @@ for i in range(3):
 a.click(IN(cd))
 a.click(IN(wh), IN(story))
 
-# ======================================================================= 10 states and other patterns
-s, a = d.slide('State machines, and the other patterns', 'Design', notes=(
-    'State: each status owns its legal transitions. Anything else throws an exception that the API maps to 409. '
-    'Below, the remaining patterns in one place: Value Object for Money, a collecting Chain of Responsibility for the '
-    'seven validation rules, Facades as single entry points, the Outing aggregate root, adapters, DTOs so entities '
-    'never reach JSON, and a policy object for who may see an outing.'))
-Y = 3.1
+# ======================================================================= 10 adapter
+s, a = d.slide('Adapter: crossing module boundaries cleanly', 'Design', notes=(
+    'Outing needs to check whether two users are friends and whether a debt is already paid before editing, '
+    'but it must not import FriendService or DebtRepository directly. Instead, outing declares narrow port '
+    'interfaces (FriendshipChecker, PaymentLockChecker), and adapters in the owning modules translate those '
+    'calls to their own repositories. In tests, outing simply plugs in a stub.'))
+bl = bullets(s, LM, 1.95, 5.5, 3.0, [
+    'Outing needs friendship and payment facts, without importing other modules',
+    'Outing defines narrow port interfaces: FriendshipChecker, PaymentLockChecker',
+    'Adapters in friend and ledger translate port calls to their own repositories'], size=18, after=16)
+cd = code(s, 6.7, 1.95, 5.73, 3.1, [
+    '// In outing.port (what Outing needs)',
+    'public interface FriendshipChecker {',
+    '    boolean areFriends(Long userA, Long userB);',
+    '}',
+    '',
+    '// In friend.adapter (how Friend answers)',
+    '@Component',
+    'public class FriendshipCheckerAdapter',
+    '        implements FriendshipChecker {',
+    '    public boolean areFriends(Long a, Long b) {',
+    '        return repo.existsAccepted(a, b);',
+    '    }',
+    '}'], size=13, name='Adapter code')
+wh = heading(s, LM, 5.2, 6, 'Why it matters', 'Adapter why heading')
+why_ad = tb(s, LM, 5.55, CW, 1.1, [
+    P('Outing stays independent of ', mono('friend', color=TEAL, bold=True), ' and ',
+      mono('ledger', color=TEAL, bold=True),
+      ' internals, and unit tests swap in ', mono('StubFriendshipChecker', color=ORANGE_INK, bold=True),
+      ' with zero database setup.')], size=17, name='Adapter why')
+for i in range(3):
+    a.click(PAR(bl, i))
+a.click(IN(cd))
+a.click(IN(wh), IN(why_ad))
+
+# ======================================================================= 11 other design patterns
+s, a = d.slide('Other design patterns in the codebase', 'Design', notes=(
+    'Beyond Factory, Strategy, Template Method, Observer, Adapter and State, six more patterns keep the codebase '
+    'clean and modular, each chosen for a specific problem rather than added for its own sake.'))
+pat_left = tb(s, LM, 2.0, 5.6, 4.6, [
+    P(b('Chain of Responsibility'), BR, 'Seven independent validation rules run in sequence and collect every issue in one pass'),
+    P(b('Facade'), BR, 'SplitEngine and OutingApiFacade provide single entry points over multi-step subsystems'),
+    P(b('Value Object'), BR, 'Money is immutable, stores exact poisha with BigDecimal, and rejects >2 decimals')],
+    size=16, after=22, name='Other patterns left')
+pat_right = tb(s, 6.85, 2.0, 5.58, 4.6, [
+    P(b('Aggregate Root'), BR, 'Outing owns its participants, items, shares, and contributions as one consistency boundary'),
+    P(b('DTO'), BR, 'Request and response records keep JPA entities completely isolated from JSON serialization'),
+    P(b('Policy Object'), BR, 'OutingAccessPolicy centralizes who can view, edit, or cancel an outing in one place')],
+    size=16, after=22, name='Other patterns right')
+for i in range(3):
+    a.click(PAR(pat_left, i))
+for i in range(3):
+    a.click(PAR(pat_right, i))
+
+# ======================================================================= 12 state machines
+s, a = d.slide('State machine: enforcing valid lifecycles', 'Design', notes=(
+    'A state machine defines every legal state and transition for an entity. In software engineering, it prevents '
+    'impossible bugs like paying a cancelled debt or editing a settled outing, keeps business rules explicit and '
+    'auditable, and maps any illegal transition cleanly to HTTP 409 Conflict.'))
+Y = 3.05
 
 
 def node(x, y, w, text, **kw):
@@ -308,27 +351,27 @@ def tag(x, y, w, text):
 
 
 o1, o2, o3 = node(0.9, Y, 1.3, 'DRAFT'), node(3.0, Y, 1.3, 'ACTIVE'), node(5.1, Y, 1.3, 'SETTLED')
-oc = node(2.55, 4.0, 2.2, 'CANCELLED')
+oc = node(2.55, 3.95, 2.2, 'CANCELLED')
 outing = [o1, o2, o3, oc, arrow(s, 2.25, Y + 0.2, 2.95, Y + 0.2), arrow(s, 4.35, Y + 0.2, 5.05, Y + 0.2),
           tag(2.2, Y - 0.32, 0.8, 'submit'), tag(4.3, Y - 0.32, 0.8, 'all paid'),
-          arrow(s, 1.55, Y + 0.45, 2.7, 3.95), arrow(s, 3.65, Y + 0.45, 3.65, 3.95)]
+          arrow(s, 1.55, Y + 0.45, 2.7, 3.9), arrow(s, 3.65, Y + 0.45, 3.65, 3.9)]
 d1, d2, d3 = node(6.9, Y, 1.0, 'OPEN'), node(8.6, Y, 1.9, 'PARTIALLY_PAID'), node(11.2, Y, 1.1, 'PAID')
-dd = node(7.9, 2.1, 1.6, 'DISPUTED')
+dd = node(7.9, 2.05, 1.6, 'DISPUTED')
 debt = [d1, d2, d3, dd, arrow(s, 7.95, Y + 0.2, 8.55, Y + 0.2), arrow(s, 10.55, Y + 0.2, 11.15, Y + 0.2),
         tag(7.9, Y - 0.32, 0.7, 'part'), tag(10.5, Y - 0.32, 0.7, 'rest'),
-        arrow(s, 7.4, Y - 0.02, 8.1, 2.55), arrow(s, 9.55, Y - 0.02, 9.2, 2.55)]
-cap1 = tb(s, LM, 4.7, 5.6, 0.3, ['Outing: cancelling is allowed from DRAFT and ACTIVE'], size=13, color=MUTED, name='Outing caption')
-cap2 = tb(s, 6.9, 4.7, 5.53, 0.5, ['Debt: a resolved dispute returns to OPEN; VOID on cancellation'],
+        arrow(s, 7.4, Y - 0.02, 8.1, 2.5), arrow(s, 9.55, Y - 0.02, 9.2, 2.5)]
+cap1 = tb(s, LM, 4.55, 5.6, 0.3, ['Outing: cancelling is allowed from DRAFT and ACTIVE'], size=13, color=MUTED, name='Outing caption')
+cap2 = tb(s, 6.9, 4.55, 5.53, 0.45, ['Debt: a resolved dispute returns to OPEN; VOID on cancellation'],
           size=13, color=MUTED, name='Debt caption')
-oh = heading(s, LM, 5.2, 6, 'Also in the code', 'Other patterns heading')
-others = tb(s, LM, 5.52, CW, 1.2, [
-    P(b('Value Object'), ' Money'), P(b('Chain of Responsibility'), ' seven validation rules'),
-    P(b('Facade'), ' SplitEngine, OutingApiFacade'), P(b('Aggregate Root'), ' Outing'),
-    P(b('Adapter'), ' snapshot mapper, settlement provider'), P(b('DTO'), ' entities never reach JSON'),
-    P(b('Policy object'), ' OutingAccessPolicy')], size=14, after=3, cols=2, name='Other patterns')
+wh = heading(s, LM, 5.15, 8, 'Why state machines matter', 'Why SM heading')
+why_sm = bullets(s, LM, 5.5, CW, 1.35, [
+    'Prevents invalid operations (e.g., paying a cancelled debt or editing a settled outing)',
+    'Makes lifecycle rules explicit in one place; illegal transitions throw an exception mapped to HTTP 409'],
+    size=16, after=8, name='Why state machines')
 a.click(*[IN(x) for x in outing], IN(cap1))
 a.click(*[IN(x) for x in debt], IN(cap2))
-a.click(IN(oh), IN(others))
+a.click(IN(wh), PAR(why_sm, 0))
+a.click(PAR(why_sm, 1))
 
 # ======================================================================= 11 data model
 s, a = d.slide('Data model: 14 tables, four groups', 'Design', notes=(
@@ -358,23 +401,20 @@ a.click(*[IN(x) for x in gshapes[4:] + arrows_[1:]])
 for i in range(3):
     a.click(PAR(bl, i))
 
-# ======================================================================= 12 decisions
-s, a = d.slide('Five decisions that shaped the system', 'Design', notes=(
-    'Every decision in the log records the alternative and the reason. These five shaped the architecture most. '
-    'The numbering follows the project\'s decision log.'))
-dec = tb(s, LM, 1.95, CW, 4.7, [
-    P(o('D1  '), b('Pure-Java calculation engine'), m('  over a Spring service on entities'), BR,
-      'Fast, deterministic tests, and one engine for preview, submit and ledger'),
-    P(o('D16  '), b('Debts generated BEFORE_COMMIT'), m('  over AFTER_COMMIT'), BR,
-      'Writes made after the commit were silently lost'),
-    P(o('D30  '), b('Cross-module links are ids'), m('  over @ManyToOne everywhere'), BR,
-      'Modules stay independent and replaceable'),
-    P(o('D17  '), b('Session login with CSRF'), m('  over JWT'), BR,
-      'One security model for pages and API; /api answers 401 instead of redirecting'),
-    P(o('D21  '), b('Metrics on their own Basic-auth chain'), m('  over public or form login'), BR,
-      'Prometheus cannot fill in a login form; closed unless a password is set')],
-    size=18, after=18, name='Decisions')
-for i in range(5):
+# ======================================================================= 14 decisions
+s, a = d.slide('Four decisions that shaped the system', 'Design', notes=(
+    'Every major architectural decision weighed an alternative and a reason. These four shaped the system most.'))
+dec = bullets(s, LM, 2.0, CW, 4.7, [
+    [b('Pure-Java calculation engine'), m('  over a Spring service on entities'), BR,
+     'Fast, deterministic tests, and one engine shared by preview, submit and ledger'],
+    [b('Cross-module links are IDs'), m('  over @ManyToOne everywhere'), BR,
+     'Modules stay independent and replaceable without tangled database joins'],
+    [b('Session login with CSRF'), m('  over JWT'), BR,
+     'One security model for pages and API; /api answers 401 instead of redirecting'],
+    [b('Metrics on their own Basic-auth chain'), m('  over public or form login'), BR,
+     'Prometheus cannot fill in a login form; closed unless a password is set']],
+    size=19, after=24, name='Decisions')
+for i in range(4):
     a.click(PAR(dec, i))
 
 # ======================================================================= 13 REST API
@@ -519,12 +559,9 @@ demo = tb(s, LM, 1.95, 6.5, 4.3, [
 dp, _ = pic(s, shot('outing-detail.png'), 7.5, 1.95, 4.93, 2.9, crop=(0, 0, 15 / 1440, 0),
             alt='Burger night outing detail', name='Screenshot outing')
 dc = tb(s, 7.5, 4.95, 4.93, 0.5, ['Burger night: Rafsan ate 500 and paid 1050'], size=13, color=MUTED, name='Caption outing')
-run_it = tb(s, LM, 6.35, CW, 0.35, [P(m('Run it yourself: '), mono('MANUAL_TEST.md', color=TEAL), m('  \u00b7  '),
-                                      mono('./mvnw verify', color=TEAL))], size=14, name='Run it')
 a.click(PAR(demo, 0), IN(dp), IN(dc))
 for i in (1, 2, 3):
     a.click(PAR(demo, i))
-a.click(IN(run_it))
 
 # ======================================================================= 19 CI/CD
 s, a = d.slide('CI/CD and the Git workflow', 'Delivery', notes=(
@@ -639,64 +676,56 @@ a.click(PAR(bl, 1))
 a.click(PAR(bl, 2), OUT(g1), IN(g2))
 a.click(PAR(bl, 3))
 
-# ======================================================================= 23 how we worked
+# ======================================================================= 25 how we worked
 s, a = d.slide('How we worked', 'Project management', notes=(
-    'The process: a written roadmap of numbered tasks with a definition of done, one task per branch per pull '
-    'request, and a per-task work log. Contracts first: cross-module interfaces were agreed in an architecture '
-    'document before parallel work, so a module could build against a port with a stub before its neighbour existed. '
-    'Each member owned a vertical slice end to end: service, API, pages and tests.'))
-bl = bullets(s, LM, 1.95, 5.7, 3.4, [
+    'One task per branch per pull request. Cross-module interfaces were agreed upfront so all three members '
+    'could build vertical slices in parallel. Protected main branch enforced CI, review, and the coverage gate.'))
+bl = bullets(s, LM, 2.0, 5.6, 3.2, [
     'One task, one branch, one pull request',
-    'Contracts first: interfaces agreed in an architecture document before parallel work',
-    'Integration checkpoints on scheduled days',
-    'Quality gates: protected main, required checks, review, coverage gate',
-    'A written roadmap and a per-task work log'], size=17, after=9)
-own = tb(s, 7.1, 1.95, 5.33, 3.5, [
+    'Contracts agreed upfront for parallel module work',
+    'Protected main: CI, code review, and 80% coverage gate'], size=20, after=22)
+own = tb(s, 7.0, 2.0, 5.43, 3.3, [
     P(b('Rafsan Riasat'), m('  2207006'), BR,
-      'outing and split engine, dashboard, CI pipeline, Docker, deployment, monitoring, admin bootstrap and search'),
+      'Outing & split engine, dashboard, CI/CD, Docker, deployment, monitoring'),
     P(b('Adib Raian'), m('  2207020'), BR,
-      'ledger (debts, payments, disputes, delegation, simplifier), activity, and their pages'),
+      'Ledger (debts, payments, disputes, delegation), activity timeline'),
     P(b('Utsa Roy'), m('  2207027'), BR,
-      'auth, user, friend, notification, admin, common, base layout, security hardening')],
-    size=14, after=12, name='Ownership')
+      'Auth, users, friends, notifications, admin, security hardening')],
+    size=16, after=16, name='Ownership')
 th = heading(s, LM, 5.35, 6, 'Timeline, 2026', 'Timeline heading')
-tl = [('Oct 28\u201331', 'Repository, CI, engine core'), ('Nov 5\u201314', 'Ledger, services, REST API, authentication'),
-      ('Nov 15\u201325', 'Payments, friends, notifications, wizard'), ('Nov 27', 'Deployment, monitoring, hosted Grafana'),
-      ('Nov 28', 'Real administrator, admin search')]
+tl = [('Oct 28\u201331', 'Repo, CI, engine core'),
+      ('Nov 5\u201314', 'Ledger, services, API, auth'),
+      ('Nov 15\u201325', 'Payments, friends, wizard'),
+      ('Nov 27\u201328', 'Deploy, Grafana, admin')]
 tls = []
 for i, (dt, tx) in enumerate(tl):
-    tls.append(tb(s, LM + i * 2.33, 5.7, 2.2, 1.0, [P(dt, size=15, bold=True, color=ORANGE_INK), P(tx, size=13)],
+    tls.append(tb(s, LM + i * 2.95, 5.7, 2.8, 0.9, [P(dt, size=16, bold=True, color=ORANGE_INK), P(tx, size=14)],
                   name='Milestone ' + dt))
-for i in range(5):
+for i in range(3):
     a.click(PAR(bl, i))
-a.click(*[IN(x) for x in [own]])
+a.click(IN(own))
 a.click(IN(th), *[IN(x) for x in tls])
 
-# ======================================================================= 24 limits and next
+# ======================================================================= 26 limits and next
 s, a = d.slide('Honest limits and what comes next', 'Project management', notes=(
-    'The limitations are real and listed in the README. Cross-module ids and a few read-only cross-module views; '
-    'Hibernate ddl-auto instead of a migration tool; no login rate limiting, password reset or e-mail verification; a '
-    'single instance with in-memory sessions on a free tier that sleeps; and no automated tests for the wizard '
-    'JavaScript. A second-platform deployment was not done. Each limit has a natural next step.'))
-h1 = heading(s, LM, 1.95, 5, 'Limits today', 'Limits heading')
-lim = bullets(s, LM, 2.35, 5.6, 4.2, [
-    'Module links are ids; a few read-only views read other repositories',
-    'Schema by Hibernate ddl-auto, not Flyway or Liquibase',
-    'No login rate limiting, password reset or e-mail verification',
-    'One instance, in-memory sessions, a free tier that sleeps',
-    'The wizard\u2019s JavaScript has no automated tests'], size=17, after=10, name='Limits')
-h2 = heading(s, 7.0, 1.95, 5, 'Next', 'Next heading')
-nxt = bullets(s, 7.0, 2.35, 5.43, 4.2, [
-    'Small query ports in place of cross-module reads',
-    'A migration tool for the schema',
-    'Rate limiting, password reset, e-mail verification',
-    'An exact-amounts split: the Strategy seam is ready',
-    'Receipts, recurring outings, push notifications'], size=17, after=10, name='Next steps')
+    'Key current limitations and their natural next steps: Hibernate ddl-auto instead of Flyway migrations, '
+    'missing auth extras like rate limiting and password reset, and the free tier sleeping after 15 minutes '
+    'plus manual testing of the wizard JavaScript.'))
+h1 = heading(s, LM, 2.0, 5, 'Limits today', 'Limits heading')
+lim = bullets(s, LM, 2.45, 5.6, 4.0, [
+    'Schema managed by Hibernate ddl-auto, not migrations',
+    'No login rate limiting, password reset, or e-mail verification',
+    'Free tier sleeps after 15m; wizard JS is tested manually'], size=19, after=26, name='Limits')
+h2 = heading(s, 7.0, 2.0, 5, 'Next', 'Next heading')
+nxt = bullets(s, 7.0, 2.45, 5.43, 4.0, [
+    'Flyway/Liquibase migrations and small query ports',
+    'Rate limiting, password reset, and e-mail verification',
+    'Exact-amounts split (Strategy seam ready) and receipts'], size=19, after=26, name='Next steps')
 a.click(IN(h1), PAR(lim, 0))
-for i in range(1, 5):
+for i in range(1, 3):
     a.click(PAR(lim, i))
 a.click(IN(h2), PAR(nxt, 0))
-for i in range(1, 5):
+for i in range(1, 3):
     a.click(PAR(nxt, i))
 
 # ======================================================================= 25 thank you
