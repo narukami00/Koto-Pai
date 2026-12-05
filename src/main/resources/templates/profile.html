@@ -35,8 +35,8 @@
       </label>
 
       <label class="field">
-        <span>Avatar Color (Hex)</span>
-        <input type="text" name="avatarColor" th:value="${profile.avatarColor}" placeholder="#18604B" pattern="^#[0-9a-fA-F]{6}$" title="Must be a 6-character hex color (e.g. #18604B)" />
+        <span>Avatar Color</span>
+        <input type="color" name="avatarColor" th:value="${profile.avatarColor != null ? profile.avatarColor : '#18604B'}" style="height:42px;padding:4px;cursor:pointer;" />
       </label>
 
       <button type="submit" class="btn block" style="margin-top: 16px;">Save changes</button>

@@ -35,6 +35,13 @@ build/
 ### Project documentation (kept local, not pushed) ###
 docs/
 .claude/
+mockups/
+*.py
+DEPLOYMENT.md
+MANUAL_TEST.md
+TEAM_3_REPORT_AND_DEMO.md
+presentation/*.backup.pptx
+presentation/~$*
 
 ### Secrets / local config ###
 .env

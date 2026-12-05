@@ -74,7 +74,10 @@
         <div class="topbar">
           <a class="topbar-brand" th:href="@{/}">Koto <span>Pai?</span></a>
           <div class="topbar-actions">
-            <a th:if="${navUser != null}" class="icon-btn" th:href="@{/notifications}" aria-label="Notifications">
+            <a th:if="${navUser != null}" class="icon-btn mobile-only" th:href="@{/activity}" aria-label="Activity" title="Activity">
+              <svg class="i"><use href="#i-clock"/></svg>
+            </a>
+            <a th:if="${navUser != null}" class="icon-btn" th:href="@{/notifications}" aria-label="Notifications" title="Notifications">
               <svg class="i"><use href="#i-bell"/></svg>
               <span class="dot" th:if="${unreadNotificationCount != null and unreadNotificationCount > 0}"></span>
             </a>
@@ -102,8 +105,8 @@
     <a class="tab fab" th:href="@{/outings/new}">
       <span><svg class="i"><use href="#i-plus"/></svg></span>New
     </a>
-    <a class="tab" th:classappend="${activeNav == 'activity'} ? ' on'" th:href="@{/activity}">
-      <svg class="i"><use href="#i-clock"/></svg>Activity
+    <a class="tab" th:classappend="${activeNav == 'settle'} ? ' on'" th:href="@{/settle}">
+      <svg class="i"><use href="#i-swap"/></svg>Settle
     </a>
     <a class="tab" th:classappend="${activeNav == 'profile'} ? ' on'" th:href="@{/profile}">
       <svg class="i"><use href="#i-user"/></svg>Profile

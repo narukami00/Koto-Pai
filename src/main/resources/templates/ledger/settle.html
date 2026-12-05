@@ -8,16 +8,56 @@
 <main class="dashboard">
   <header class="page-head"><div><a class="back" th:href="@{/ledger}">← Balances</a><h1>Settle up</h1><p class="muted">Pay back, or reroute debts between mutual friends.</p></div></header>
   <p class="notice" th:if="${param.delegated}">Delegation completed.</p>
+  <p class="notice" th:if="${param.paid}">Payment recorded — waiting for creditor confirmation.</p>
+  <p class="notice" th:if="${param.confirmed}">Payment confirmed.</p>
+  <p class="notice" th:if="${param.disputed}">Debt marked as disputed.</p>
+  <p class="notice" th:if="${param.reopened}">Dispute resolved — debt is open again.</p>
   <div class="two-column">
     <section>
       <div class="section-title"><h2>Open debts</h2><span th:text="${#lists.size(debts)}">0</span></div>
       <div class="card history-list">
         <p class="empty" th:if="${#lists.isEmpty(debts)}">You are all settled up.</p>
-        <article class="history-row" th:each="debt : ${debts}">
-          <div><b th:text="${debt.debtorId == userId ? 'You → ' + @people.nameOf(debt.creditorId) : @people.nameOf(debt.debtorId) + ' → You'}">Debt</b><small th:text="${debt.origin}">OUTING</small></div>
-          <div class="history-money"><b th:text="${'৳' + debt.remaining}">৳0.00</b><span class="tag" th:text="${debt.status}">OPEN</span></div>
+        <article class="history-row debt-row" th:each="debt : ${debts}">
+          <div class="debt-row-head">
+            <div><b th:text="${debt.debtorId == userId ? 'You → ' + @people.nameOf(debt.creditorId) : @people.nameOf(debt.debtorId) + ' → You'}">Debt</b><small th:text="${debt.origin}">OUTING</small></div>
+            <div class="history-money"><b th:text="${'৳' + debt.remaining}">৳0.00</b><span class="tag" th:text="${debt.status}">OPEN</span></div>
+          </div>
+          <div class="debt-actions">
+            <form th:if="${debt.debtorId == userId}" method="post" th:action="@{/settle/debts/{id}/pay(id=${debt.debtId})}" class="debt-pay-form">
+              <label class="debt-amount-wrap"><span>৳</span><input class="debt-amount-input" type="number" name="amount" step="0.01" min="0.01" th:max="${debt.remaining}" th:value="${debt.remaining}" required aria-label="Payment amount"></label>
+              <button class="button sm accent" type="submit">Pay</button>
+            </form>
+            <form th:if="${debt.debtorId == userId}" method="post" th:action="@{/settle/debts/{id}/dispute(id=${debt.debtId})}" onsubmit="return confirm('Dispute this debt? It will be paused until the outing is updated.');">
+              <input type="hidden" name="reason" value="Disputed by debtor">
+              <button class="button sm dispute" type="submit">Dispute</button>
+            </form>
+            <th:block th:if="${pendingPayments.containsKey(debt.debtId)}">
+              <th:block th:each="payment : ${pendingPayments.get(debt.debtId)}">
+                <form th:if="${debt.creditorId == userId}" method="post" th:action="@{/settle/payments/{id}/confirm(id=${payment.id})}">
+                  <button class="button sm confirm" type="submit" th:text="${'Confirm ৳' + payment.amount}">Confirm</button>
+                </form>
+                <span th:if="${debt.debtorId == userId}" class="debt-pending-pill" th:text="${'Waiting for confirmation: ৳' + payment.amount}">Pending</span>
+              </th:block>
+            </th:block>
+          </div>
         </article>
       </div>
+      <th:block th:if="${!#lists.isEmpty(disputedDebts)}">
+        <div class="section-title" style="margin-top:1.25rem;"><h2>Disputed debts</h2><span th:text="${#lists.size(disputedDebts)}">0</span></div>
+        <div class="card history-list">
+          <article class="history-row debt-row" th:each="debt : ${disputedDebts}">
+            <div class="debt-row-head">
+              <div><b th:text="${debt.debtorId == userId ? 'You → ' + @people.nameOf(debt.creditorId) : @people.nameOf(debt.debtorId) + ' → You'}">Debt</b><small th:text="${debt.disputeReason != null ? debt.disputeReason : 'Disputed'}">Reason</small></div>
+              <div class="history-money"><b th:text="${'৳' + debt.remaining}">৳0.00</b><span class="tag">DISPUTED</span></div>
+            </div>
+            <div class="debt-actions">
+              <form method="post" th:action="@{/settle/debts/{id}/reopen(id=${debt.debtId})}">
+                <button class="button sm confirm" type="submit">Resolve &amp; Reopen</button>
+              </form>
+            </div>
+          </article>
+        </div>
+      </th:block>
     </section>
     <section>
       <div class="section-title"><h2>Smart suggestions</h2><span th:text="${#lists.size(suggestions)}">0</span></div>
