@@ -12,15 +12,21 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import com.kotopai.ledger.domain.Debt;
+import com.kotopai.ledger.domain.DebtStatus;
 import com.kotopai.ledger.domain.Payment;
 import com.kotopai.ledger.domain.PaymentStatus;
+import com.kotopai.ledger.repository.DebtRepository;
 import com.kotopai.ledger.repository.PaymentRepository;
 import com.kotopai.ledger.service.DebtHistoryItem;
 import com.kotopai.ledger.service.DisputeService;
+import com.kotopai.ledger.service.LedgerOperationException;
+import com.kotopai.ledger.service.LedgerOperationException.Reason;
 import com.kotopai.ledger.service.LedgerService;
 import com.kotopai.ledger.service.PaymentService;
 import com.kotopai.ledger.service.SettlementFacade;
 import com.kotopai.outing.port.CurrentUserProvider;
+import org.springframework.transaction.annotation.Transactional;
 
 @Controller
 public class SettlePageController {
@@ -29,6 +35,7 @@ public class SettlePageController {
 	private final LedgerService ledger;
 	private final PaymentService payments;
 	private final DisputeService disputes;
+	private final DebtRepository debtRepository;
 	private final PaymentRepository paymentRepository;
 	private final CurrentUserProvider currentUser;
 
@@ -37,12 +44,14 @@ public class SettlePageController {
 			LedgerService ledger,
 			PaymentService payments,
 			DisputeService disputes,
+			DebtRepository debtRepository,
 			PaymentRepository paymentRepository,
 			CurrentUserProvider currentUser) {
 		this.settlement = settlement;
 		this.ledger = ledger;
 		this.payments = payments;
 		this.disputes = disputes;
+		this.debtRepository = debtRepository;
 		this.paymentRepository = paymentRepository;
 		this.currentUser = currentUser;
 	}
@@ -50,8 +59,11 @@ public class SettlePageController {
 	@GetMapping("/settle")
 	public String settle(Model model) {
 		long actorId = currentUser.currentUserId();
-		List<DebtHistoryItem> openDebts = ledger.debtsFor(actorId).stream()
+		List<DebtHistoryItem> allDebts = ledger.debtsFor(actorId);
+		List<DebtHistoryItem> openDebts = allDebts.stream()
 				.filter(debt -> debt.status().contributesToBalance()).toList();
+		List<DebtHistoryItem> disputedDebts = allDebts.stream()
+				.filter(debt -> debt.status() == DebtStatus.DISPUTED).toList();
 		Map<Long, List<Payment>> pendingPayments = new LinkedHashMap<>();
 		for (DebtHistoryItem debt : openDebts) {
 			List<Payment> pending = paymentRepository.findAllByDebtIdOrderByCreatedAtDesc(debt.debtId()).stream()
@@ -63,6 +75,7 @@ public class SettlePageController {
 		}
 		model.addAttribute("userId", actorId);
 		model.addAttribute("debts", openDebts);
+		model.addAttribute("disputedDebts", disputedDebts);
 		model.addAttribute("pendingPayments", pendingPayments);
 		model.addAttribute("suggestions", settlement.delegationSuggestions(actorId));
 		return "ledger/settle";
@@ -88,6 +101,19 @@ public class SettlePageController {
 			@RequestParam(defaultValue = "Disputed from Settle up") String reason) {
 		disputes.dispute(debtId, currentUser.currentUserId(), reason);
 		return "redirect:/settle?disputed";
+	}
+
+	@PostMapping("/settle/debts/{debtId}/reopen")
+	@Transactional
+	public String reopenDebt(@PathVariable long debtId) {
+		long actorId = currentUser.currentUserId();
+		Debt debt = debtRepository.findById(debtId)
+				.orElseThrow(() -> new LedgerOperationException(Reason.NOT_FOUND, "Debt not found"));
+		if (!debt.getDebtorId().equals(actorId) && !debt.getCreditorId().equals(actorId)) {
+			throw new LedgerOperationException(Reason.FORBIDDEN, "Only the debtor or creditor can reopen this debt");
+		}
+		debt.reopen();
+		return "redirect:/settle?reopened";
 	}
 
 	@PostMapping("/settle/delegations")
