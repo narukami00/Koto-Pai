@@ -8,8 +8,8 @@
 <main class="dashboard">
   <header class="page-head"><div><a class="back" th:href="@{/ledger}">← Balances</a><h1>Activity</h1><p class="muted">The complete timeline.</p></div></header>
   <form class="filter-bar" method="get" th:action="@{/activity}">
-    <label>Friend ID<input type="number" min="1" name="friendId" th:value="${selectedFriendId}" placeholder="Any friend"></label>
-    <label>Type<select name="type"><option value="">All activity</option><option th:each="kind : ${types}" th:value="${kind}" th:text="${kind}" th:selected="${kind == selectedType}">TYPE</option></select></label>
+    <label>Friend<select name="friendId"><option value="">All friends</option><option th:each="f : ${friends}" th:value="${f.id}" th:text="${f.displayName}" th:selected="${f.id == selectedFriendId}">Friend</option></select></label>
+    <label>Type<select name="type"><option value="">All activity</option><option th:each="kind : ${types}" th:value="${kind}" th:text="${#strings.capitalize(#strings.replace(#strings.toLowerCase(kind), '_', ' '))}" th:selected="${kind == selectedType}">Type</option></select></label>
     <button class="button secondary" type="submit">Filter</button>
   </form>
   <section class="card timeline-list">
