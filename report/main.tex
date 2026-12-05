@@ -42,8 +42,8 @@
 \titleformat{\section}{\Large\bfseries}{\thesection}{0.7em}{}
 \titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.6em}{}
 \titleformat{\subsubsection}{\normalsize\bfseries\itshape}{}{0em}{}
-\titlespacing*{\section}{0pt}{1.6em}{0.6em}
-\titlespacing*{\subsection}{0pt}{1.1em}{0.4em}
+\titlespacing*{\section}{0pt}{1.25em}{0.45em}
+\titlespacing*{\subsection}{0pt}{0.9em}{0.3em}
 \titlespacing*{\subsubsection}{0pt}{0.8em}{0.2em}
 
 \captionsetup{font=small,labelfont=bf,skip=5pt}
@@ -108,7 +108,7 @@
 {\Large Utsa Roy}      & {\Large 2207027} \\
 \end{tabular}
 \vfill
-{\Large December 6th, 2026}
+{\Large December 6, 2026}
 \vspace*{0.8cm}
 \end{titlepage}
 
@@ -419,38 +419,40 @@ public void onOutingActivated(OutingActivatedEvent event) {
 \textbf{State.} Each status owns its legal transitions; anything else throws an exception that the API maps to
 \code{409} (Figure~\ref{fig:states}).
 
-\begin{figure}[t]
+\begin{figure}[H]
 \centering
-\begin{minipage}[c]{0.44\textwidth}\centering
+\begin{minipage}[c]{0.42\textwidth}\centering
 \begin{tikzpicture}[>=Stealth,font=\scriptsize,
-  st/.style={draw,rounded corners=2pt,inner sep=3pt,minimum width=1.4cm,align=center}]
-\node[st] (d) at (0.4,1.3) {DRAFT};
-\node[st] (a) at (3.0,1.3) {ACTIVE};
-\node[st] (s) at (5.6,1.3) {SETTLED};
-\node[st] (c) at (1.7,-0.2) {CANCELLED};
+  st/.style={draw,rounded corners=2pt,inner sep=3pt,minimum width=1.35cm,align=center}]
+\node[st] (d) at (0.3,1.3) {DRAFT};
+\node[st] (a) at (2.8,1.3) {ACTIVE};
+\node[st] (s) at (5.3,1.3) {SETTLED};
+\node[st] (c) at (1.55,-0.2) {CANCELLED};
 \draw[->] (d) -- node[above] {submit} (a);
 \draw[->] (a) -- node[above] {all paid} (s);
-\draw[->] (d) -- (c);
-\draw[->] (a) -- (c);
+\draw[->] (d) -- node[left] {cancel} (c);
+\draw[->] (a) -- node[right] {cancel} (c);
 \end{tikzpicture}\\[4pt]
 {\footnotesize Outing: cancelling is allowed from DRAFT and ACTIVE.}
 \end{minipage}\hfill
-\begin{minipage}[c]{0.54\textwidth}\centering
+\begin{minipage}[c]{0.56\textwidth}\centering
 \begin{tikzpicture}[>=Stealth,font=\scriptsize,
-  st/.style={draw,rounded corners=2pt,inner sep=3pt,minimum width=1.2cm,align=center}]
-\node[st] (x) at (3.5,2.5) {DISPUTED};
-\node[st] (o) at (1.0,1.2) {OPEN};
-\node[st] (p) at (6.0,1.2) {PARTIALLY\_PAID};
-\node[st] (g) at (3.5,-0.1) {PAID};
+  st/.style={draw,rounded corners=2pt,inner sep=3pt,minimum width=1.15cm,align=center}]
+\node[st] (x) at (3.2,2.7) {DISPUTED};
+\node[st] (v) at (6.7,2.7) {VOID};
+\node[st] (o) at (0.6,1.25) {OPEN};
+\node[st] (p) at (5.8,1.25) {PARTIALLY\_PAID};
+\node[st] (g) at (3.2,-0.15) {PAID};
 \draw[->] (o) -- node[above] {part payment} (p);
 \draw[->] (o) -- node[below,sloped] {full payment} (g);
 \draw[->] (p) -- node[below,sloped] {rest} (g);
-\draw[<->] (o) -- node[above,sloped,pos=0.4] {dispute} (x);
-\draw[->] (p) -- (x);
+\draw[<->] (o) -- node[above,sloped,font=\tiny] {dispute / reopen} (x);
+\draw[->] (p) -- node[above,sloped,font=\tiny] {dispute} (x);
+\draw[->,dashed] (x) -- node[above,font=\tiny] {outing cancel} (v);
 \end{tikzpicture}\\[4pt]
-{\footnotesize Debt: resolving a dispute returns it to OPEN; VOID from any state when the outing is cancelled.}
+{\footnotesize Debt: resolving a dispute returns it to OPEN; cancelling the outing voids debts to VOID.}
 \end{minipage}
-\caption{State machines of an outing (left) and of a debt (right).}
+\caption{State machines of an outing (left) and of a debt (right), matching \code{OutingStatus} and \code{DebtStatus}.}
 \label{fig:states}
 \end{figure}
 
@@ -717,7 +719,7 @@ Superseded runs are cancelled, permissions are limited to \code{contents: read},
 for the exact commit and then polls the public health check. The deploy job runs only for pushes to \code{main}, so
 on other branches it is skipped by design (Figure~\ref{fig:ci}).
 
-\begin{figure}[t]
+\begin{figure}[H]
 \centering
 \begin{subfigure}[t]{0.485\textwidth}\centering\shot{1}{ci-pipeline.jpg}\caption{Job graph}\end{subfigure}\hfill
 \begin{subfigure}[t]{0.485\textwidth}\centering\shot{1}{merged-pull-requests.jpg}\caption{Merged pull requests}\end{subfigure}
@@ -764,11 +766,11 @@ the repository. Besides the database and profile settings, \code{KOTOPAI\_ADMIN\
 becomes the administrator: on every start the application promotes that user, or creates the account when an e-mail
 and a password are also supplied. The bootstrap is idempotent and never logs the password.
 
-\begin{figure}[t]
+\begin{figure}[H]
 \centering
-\begin{subfigure}[t]{0.485\textwidth}\centering\shot{1}{render-deploys.jpg}\caption{Render service and deploys}\end{subfigure}\hfill
-\begin{subfigure}[t]{0.485\textwidth}\centering\shot{1}{prometheus-targets.png}\caption{Prometheus target page: application UP}\end{subfigure}
-\caption{Hosting and metrics scraping: the Render service and its deploys, and the application as a Prometheus target.}
+\begin{subfigure}[t]{0.485\textwidth}\centering\shot{1}{render-deploys-sq.jpg}\caption{Render Docker web service and deploys}\end{subfigure}\hfill
+\begin{subfigure}[t]{0.485\textwidth}\centering\shot{1}{neon-console-sq.png}\caption{Neon managed PostgreSQL (\code{kotopai-db / production})}\end{subfigure}
+\caption{Production hosting on Render and Neon PostgreSQL.}
 \label{fig:render}
 \end{figure}
 
@@ -781,16 +783,15 @@ endpoints behind login. Micrometer publishes metrics to \code{/actuator/promethe
 
 The dashboard \emph{Koto Pai -- Application Overview} has 12 panels, versioned as JSON in the repository: application
 status, uptime, requests per second, the 5xx rate, heap, live threads, requests by status, response-time percentiles,
-latency by endpoint, JVM memory, the HikariCP connection pool, and CPU. It can be viewed three ways: the local Compose
-profile, a laptop-hosted stack pointed at the live site, and a hosted Grafana Cloud dashboard that stays up without
-anyone's laptop (Figure~\ref{fig:grafana}). Rate windows are five minutes because Grafana Cloud scrapes once a
-minute and \code{rate()} needs two samples. The 5xx tile shows 0 rather than ``No data'' when there are no errors.
+latency by endpoint, JVM memory, the HikariCP connection pool, and CPU (Figure~\ref{fig:grafana}). Rate windows are
+five minutes because Grafana Cloud scrapes once a minute and \code{rate()} needs two samples. The 5xx tile shows 0
+rather than ``No data'' when there are no errors.
 
-\begin{figure}[t]
+\begin{figure}[H]
 \centering
 \begin{subfigure}[t]{0.485\textwidth}\centering\shot{1}{grafana-cloud-top.jpg}\caption{Status, traffic and latency}\end{subfigure}\hfill
-\begin{subfigure}[t]{0.485\textwidth}\centering\shot{1}{grafana-cloud-bottom.jpg}\caption{Endpoints, JVM, connection pool, CPU}\end{subfigure}
-\caption{The Grafana Cloud dashboard for the live site.}
+\begin{subfigure}[t]{0.485\textwidth}\centering\shot{1}{grafana-cloud-bottom.jpg}\caption{Endpoints, JVM, connection pool and CPU}\end{subfigure}
+\caption{Live observability: the Grafana Cloud dashboard for the production service.}
 \label{fig:grafana}
 \end{figure}
 
@@ -800,17 +801,12 @@ minute and \code{rate()} needs two samples. The 5xx tile shows 0 rather than ``N
 \subsection{Process}
 
 \begin{itemize}
-\item \textbf{Incremental delivery:} a written roadmap of numbered tasks, each with a definition of done, delivered in
-  short cycles of one to three tasks per day.
-\item \textbf{One task, one branch, one pull request,} with unit and integration tests alongside the code, and a
-  per-task work log of what was built, which tests ran and which decisions were taken.
-\item \textbf{Contracts first:} cross-module interfaces (events, the settlement provider, and the debt, notification and
-  friend services) were agreed in an architecture document before parallel work started, so a module could build
-  against a port with a stub before its neighbour existed.
-\item \textbf{Integration checkpoints:} the three modules were reconciled on \code{develop} on scheduled days, each
-  check recording what matched and what had to change.
-\item \textbf{Quality gates:} protected \code{main}, required checks, review approval, coverage gate, Docker start-up
-  check, and deployment only after everything is green.
+\item \textbf{Incremental delivery \& PR workflow:} tasks followed a written roadmap with a definition of done, using
+  one branch and one pull request per task alongside unit/integration tests and a per-task work log.
+\item \textbf{Contracts first:} cross-module ports and events were agreed upfront in an architecture document, allowing
+  parallel development against stubs with scheduled integration checkpoints on \code{develop}.
+\item \textbf{Quality gates:} protected \code{main}, required CI checks, review approval, 80\% coverage gate, Docker
+  start-up check, and deployment only after all checks pass.
 \end{itemize}
 
 \subsection{Team and contributions}
@@ -834,8 +830,8 @@ Utsa Roy & 2207027 & \code{auth}, \code{user}, \code{friend}, \code{notification
 
 \begin{figure}[H]
 \centering
-\begin{subfigure}[t]{0.485\textwidth}\centering\shot{1}{github-team-1.png}\caption{Contributor activity on GitHub}\end{subfigure}\hfill
-\begin{subfigure}[t]{0.485\textwidth}\centering\shot{1}{github-network-graph.png}\caption{Snapshot of the Git branch and merge network graph}\end{subfigure}
+\begin{subfigure}[t]{0.72\textwidth}\centering\shot{1}{github-team-1.png}\caption{Contributor activity on GitHub}\end{subfigure}\\[4pt]
+\begin{subfigure}[t]{0.72\textwidth}\centering\shot{1}{github-network-graph.png}\caption{Snapshot of the Git branch and merge network graph}\end{subfigure}
 \caption{GitHub collaboration and branching history.}
 \label{fig:github-team}
 \end{figure}
@@ -861,38 +857,20 @@ Data not saved although the unit test passed & Missing cascade & Integration tes
 Submit left an active outing with no debts & \code{AFTER\_COMMIT} listener writes were lost & Cross-module tests find contract bugs \\
 \end{longtable}}
 
-% ================================================================ 11 limitations
-\section{Limitations and future work}
-
-\begin{itemize}
-\item Cross-module references are ids rather than foreign keys, and a few read-only views read other modules'
-  repositories; small query ports would remove that.
-\item The schema is managed by Hibernate \code{ddl-auto=update} rather than Flyway or Liquibase.
-\item There is no login rate limiting, password reset or e-mail verification, and the live site keeps public demo
-  accounts for users.
-\item Only \code{USER} and \code{ADMIN} roles exist, and the admin role is deliberately limited to analytics and role
-  management.
-\item The free hosting tier sleeps when idle, the application is a single instance with in-memory sessions, and the
-  wizard's JavaScript has no automated tests.
-\item A second-platform deployment was not done. Ideas for later: an exact-amounts split strategy (the Strategy seam is
-  ready), receipts and attachments, recurring outings and push notifications.
-\end{itemize}
-
-% ================================================================ 12 conclusion
+% ================================================================ 11 conclusion
 \Needspace{8\baselineskip}
 \section{Conclusion}
 
-Koto Pai? applies software engineering and project management discipline to a small, self-contained domain: a
-pure-Java calculation engine, a transactional debt ledger, and a role-protected web and REST interface. Agreeing on
-module contracts first, isolating work into one branch and pull request per task, and enforcing automated tests,
-coverage, and container health checks in CI kept three parallel workstreams moving without blocking each other. The
-system is live on Render and Neon, monitored in Grafana Cloud, and documented with explicit limitations that point to
-clear next steps.
+Koto Pai? applies software engineering and project management discipline to a self-contained domain: a pure-Java
+calculation engine, a transactional debt ledger, and a role-protected web and REST interface. Agreeing on module
+contracts first, isolating work into one branch and pull request per task, and enforcing automated tests, coverage,
+and container health checks in CI kept three parallel workstreams moving without blocking each other. The application
+is deployed live on Render and Neon PostgreSQL, monitored continuously in Grafana Cloud, and documented end to end.
 
 % ================================================================ references
-\Needspace{24\baselineskip}
-\begin{thebibliography}{99}\footnotesize
-\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\Needspace{6\baselineskip}
+\begin{thebibliography}{99}\scriptsize
+\setlength{\itemsep}{0.5pt}\setlength{\parskip}{0pt}
 \bibitem{springboot} Spring Boot Reference Documentation. \url{https://docs.spring.io/spring-boot/}
 \bibitem{springsec} Spring Security Reference. \url{https://docs.spring.io/spring-security/reference/}
 \bibitem{hibernate} Hibernate ORM Documentation. \url{https://hibernate.org/orm/documentation/}

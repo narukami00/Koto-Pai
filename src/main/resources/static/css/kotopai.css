@@ -135,6 +135,7 @@ svg.i {
 @media (min-width: 900px) {
   .shell { padding-bottom: 0; display: flex; }
   .tabbar { display: none; }
+  .mobile-only { display: none; }
   .topbar-brand { display: none; }
   .side {
     display: flex;
@@ -489,6 +490,20 @@ code { background: var(--cream); padding: 1px 6px; border-radius: 6px; }
 img, svg, table { max-width: 100%; }
 button, input, select, textarea { font-family: inherit; }
 button.button { border: 0; font-size: inherit; cursor: pointer; }
+.debt-row { flex-direction: column; align-items: stretch; gap: 10px; }
+.debt-row-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; }
+.debt-row-head > div { display: flex; flex-direction: column; }
+.debt-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.debt-pay-form { display: inline-flex; align-items: center; gap: 6px; }
+.debt-amount-wrap { display: inline-flex; align-items: center; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 0 8px; }
+.debt-amount-wrap:focus-within { border-color: var(--teal); box-shadow: 0 0 0 2px rgba(15, 76, 69, .12); }
+.debt-amount-wrap span { color: var(--muted); font-weight: 700; font-size: 14px; }
+.debt-amount-input { width: 5.5rem; border: 0; background: transparent; padding: 7px 4px; font-size: 14px; font-weight: 700; color: var(--ink); outline: none; }
+.button.sm { padding: 7px 13px; font-size: 13px; border-radius: 10px; }
+.button.confirm { background: var(--teal); color: #fff; }
+.button.dispute { background: transparent; color: var(--orange-ink); border: 1px solid rgba(219, 132, 40, .35); }
+.button.dispute:hover { background: rgba(219, 132, 40, .08); }
+.debt-pending-pill { font-size: 12px; font-weight: 600; color: var(--orange-ink); background: var(--cream); padding: 5px 10px; border-radius: 999px; }
 /* inline links inside muted/empty text use the brand colour instead of browser blue */
 .muted a, .empty a, .help a { color: var(--teal); font-weight: 600; }
 body { overflow-x: hidden; }
