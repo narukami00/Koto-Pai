@@ -8,14 +8,35 @@
 <main class="dashboard">
   <header class="page-head"><div><a class="back" th:href="@{/ledger}">← Balances</a><h1>Settle up</h1><p class="muted">Pay back, or reroute debts between mutual friends.</p></div></header>
   <p class="notice" th:if="${param.delegated}">Delegation completed.</p>
+  <p class="notice" th:if="${param.paid}">Payment recorded — waiting for creditor confirmation.</p>
+  <p class="notice" th:if="${param.confirmed}">Payment confirmed.</p>
+  <p class="notice" th:if="${param.disputed}">Debt marked as disputed.</p>
   <div class="two-column">
     <section>
       <div class="section-title"><h2>Open debts</h2><span th:text="${#lists.size(debts)}">0</span></div>
       <div class="card history-list">
         <p class="empty" th:if="${#lists.isEmpty(debts)}">You are all settled up.</p>
-        <article class="history-row" th:each="debt : ${debts}">
+        <article class="history-row" th:each="debt : ${debts}" style="flex-wrap:wrap;gap:0.6rem;">
           <div><b th:text="${debt.debtorId == userId ? 'You → ' + @people.nameOf(debt.creditorId) : @people.nameOf(debt.debtorId) + ' → You'}">Debt</b><small th:text="${debt.origin}">OUTING</small></div>
           <div class="history-money"><b th:text="${'৳' + debt.remaining}">৳0.00</b><span class="tag" th:text="${debt.status}">OPEN</span></div>
+          <div style="width:100%;display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;margin-top:0.2rem;">
+            <form th:if="${debt.debtorId == userId}" method="post" th:action="@{/settle/debts/{id}/pay(id=${debt.id})}" style="display:flex;gap:0.4rem;align-items:center;">
+              <input type="number" name="amount" step="0.01" min="0.01" th:max="${debt.remaining}" th:value="${debt.remaining}" required style="width:6.5rem;padding:0.35rem 0.5rem;">
+              <button class="button accent" type="submit">Pay</button>
+            </form>
+            <form th:if="${debt.debtorId == userId}" method="post" th:action="@{/settle/debts/{id}/dispute(id=${debt.id})}" style="display:flex;gap:0.4rem;align-items:center;">
+              <input type="hidden" name="reason" value="Disputed by debtor">
+              <button class="button secondary" type="submit">Dispute</button>
+            </form>
+            <th:block th:if="${pendingPayments.containsKey(debt.id)}">
+              <th:block th:each="payment : ${pendingPayments.get(debt.id)}">
+                <form th:if="${debt.creditorId == userId}" method="post" th:action="@{/settle/payments/{id}/confirm(id=${payment.id})}" style="display:inline-flex;gap:0.4rem;align-items:center;">
+                  <button class="button accent" type="submit" th:text="${'Confirm ৳' + payment.amount}">Confirm</button>
+                </form>
+                <small th:if="${debt.debtorId == userId}" class="muted" th:text="${'Pending confirmation: ৳' + payment.amount}">Pending</small>
+              </th:block>
+            </th:block>
+          </div>
         </article>
       </div>
     </section>
