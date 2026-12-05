@@ -54,11 +54,11 @@ public class SettlePageController {
 				.filter(debt -> debt.status().contributesToBalance()).toList();
 		Map<Long, List<Payment>> pendingPayments = new LinkedHashMap<>();
 		for (DebtHistoryItem debt : openDebts) {
-			List<Payment> pending = paymentRepository.findAllByDebtIdOrderByCreatedAtDesc(debt.id()).stream()
-					.filter(p -> p.getStatus() == PaymentStatus.PENDING)
+			List<Payment> pending = paymentRepository.findAllByDebtIdOrderByCreatedAtDesc(debt.debtId()).stream()
+					.filter(p -> p.getStatus() == PaymentStatus.PENDING_CONFIRMATION)
 					.toList();
 			if (!pending.isEmpty()) {
-				pendingPayments.put(debt.id(), pending);
+				pendingPayments.put(debt.debtId(), pending);
 			}
 		}
 		model.addAttribute("userId", actorId);
